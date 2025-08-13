@@ -1,0 +1,44 @@
+Post-Breach AD Recon – Full Checklist
+ 1. User Accounts
+Accounts created after breach timestamp (Get-ADUser -Filter * -Properties WhenCreated)
+Disabled/re-enabled accounts recently
+PasswordLastSet/LastLogonDate anomalies
+Accounts with Never Expire or Password Not Required set
+
+2. Group Changes
+New groups created post-breach
+Privileged group membership changes (Domain Admins, Enterprise Admins, etc.)
+Shadow groups (e.g. names like “AdminBackup”, “HelpDeskElevated”)
+
+3. Service Accounts & Delegations
+Accounts with TrustedForDelegation enabled:
+
+4. Scheduled Tasks
+Check for scheduled tasks that could reintroduce malware:
+Also consider exporting and parsing them using:
+
+5. Startup Items / Run Keys
+Check registry keys for auto-starts
+
+6. Event Log Review
+Look at these:
+Security log:
+#4720 – user account created
+#4722 – account enabled
+#4732 – user added to group
+#1102 – event log cleared (ALERT!)
+#System log: Service failures, Unexpected shutdowns
+#Application log: Crashes, VSS issues, script failures
+
+7. Persistence Mechanisms
+wmic startup list full
+reg query HKLM\Software\Microsoft\Windows\CurrentVersion\Run
+
+8. Unexpected Network Connections
+If you're still isolated, monitor outbound traffic
+
+9. GPO Audits
+Look for:
+Recent changes to Group Policies
+Startup scripts injected into GPO
+Changes to logon policies or audit settings
